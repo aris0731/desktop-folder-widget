@@ -1,0 +1,56 @@
+name: Build Windows Widget
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Syntax check
+        run: npm run check
+      - name: Build portable exe
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-widget
+          path: release/*.exe
+          if-no-files-found: error
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-widget
+          path: dist
+      - name: Publish to latest-build release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          ls -la dist
+          if gh release view latest-build >/dev/null 2>&1; then
+            gh release upload latest-build dist/*.exe --clobber
+            gh release edit latest-build --notes "桌面資料夾分類器最新建置（commit ${GITHUB_SHA::7}）。Windows 免安裝版，下載後直接執行；未簽名，SmartScreen 可能警告，選「其他資訊 → 仍要執行」。"
+          else
+            gh release create latest-build dist/*.exe --title "桌面資料夾分類器 最新建置下載" --notes "桌面資料夾分類器最新建置（commit ${GITHUB_SHA::7}）。Windows 免安裝版，下載後直接執行；未簽名，SmartScreen 可能警告，選「其他資訊 → 仍要執行」。"
+          fi
