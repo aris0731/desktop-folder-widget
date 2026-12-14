@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>桌面資料夾分類器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="titlebar">
+    <div class="title-left">
+      <span class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#f0c054" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h4l2 2.5h9A1.5 1.5 0 0 1 21 8v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-12Z"/><path fill="#f8d488" d="M3 9.5h18v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8Z"/></svg>
+      </span>
+      <span class="title-text">資料夾分類器</span>
+    </div>
+    <div class="title-actions">
+      <button id="btn-settings" class="icon-btn" title="設定" aria-label="設定">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+      </button>
+      <button id="btn-hide" class="icon-btn" title="隱藏到系統匣" aria-label="隱藏">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="settings-panel" hidden>
+    <label class="setting-row">
+      <span>開機自動啟動</span>
+      <button id="toggle-autostart" class="switch" role="switch" aria-checked="false" aria-label="開機自動啟動"><span class="knob"></span></button>
+    </label>
+    <p class="setting-hint">小工具會常駐桌面；關閉視窗只是隱藏到系統匣，右鍵系統匣圖示可結束。</p>
+  </div>
+
+  <nav id="tabs" aria-label="分類"></nav>
+
+  <div id="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search" type="text" placeholder="搜尋資料夾" autocomplete="off">
+    </div>
+    <button id="btn-add-folder" class="primary-btn" title="選擇資料夾加入目前分類">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      加入資料夾
+    </button>
+  </div>
+
+  <main id="grid-wrap">
+    <div id="grid"></div>
+    <div id="empty" hidden>
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="44" height="44"><path fill="#f0c054" opacity=".9" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h4l2 2.5h9A1.5 1.5 0 0 1 21 8v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-12Z"/><path fill="#f8d488" d="M3 9.5h18v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8Z"/></svg>
+      </div>
+      <p class="empty-title">這個分類還沒有資料夾</p>
+      <p class="empty-hint">把資料夾拖進來，或按「加入資料夾」選擇</p>
+    </div>
+  </main>
+
+  <footer id="statusbar">
+    <span id="status-text">把資料夾拖進來即可加入目前分類</span>
+    <span id="count-text"></span>
+  </footer>
+
+  <div id="drop-overlay" hidden>
+    <div class="drop-box">
+      <p>放開以加入「<span id="drop-cat-name"></span>」</p>
+    </div>
+  </div>
+
+  <div id="context-menu" hidden></div>
+
+  <div id="modal-backdrop" hidden>
+    <div id="modal" role="dialog" aria-modal="true">
+      <h2 id="modal-title"></h2>
+      <input id="modal-input" type="text" autocomplete="off">
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="ghost-btn">取消</button>
+        <button id="modal-ok" class="primary-btn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
